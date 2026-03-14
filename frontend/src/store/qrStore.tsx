@@ -1,44 +1,21 @@
 import React, { createContext, useContext, useReducer } from 'react';
+import type { QRState } from '@appTypes/';
+import { initialState } from '@/constants';
 
-export type QRState = {
-  text: string;
-  size: number;
-  imageUrl: string | null;
-  loading: boolean;
-  error: string | null;
+const handlers: Record<string, (state: QRState, payload?: any) => QRState> = {
+  setText: (state, payload) => ({ ...state, text: payload }),
+  setSize: (state, payload) => ({ ...state, size: payload }),
+  setImageUrl: (state, payload) => ({ ...state, imageUrl: payload }),
+  setLoading: (state, payload) => ({ ...state, loading: payload }),
+  setError: (state, payload) => ({ ...state, error: payload }),
+  restore: (state) => ({ ...state, text: initialState.text }),
 };
 
-type Action =
-  | { type: 'setText'; payload: string }
-  | { type: 'setSize'; payload: number }
-  | { type: 'setImageUrl'; payload: string | null }
-  | { type: 'setLoading'; payload: boolean }
-  | { type: 'setError'; payload: string | null };
-
-const initialState: QRState = {
-  text: '',
-  size: 300,
-  imageUrl: null,
-  loading: false,
-  error: null,
+const reducer = (state: QRState, action: Action): QRState => {
+  const handler = (handlers as any)[action.type];
+  if (handler) return handler(state, (action as any).payload);
+  return state;
 };
-
-function reducer(state: QRState, action: Action): QRState {
-  switch (action.type) {
-    case 'setText':
-      return { ...state, text: action.payload };
-    case 'setSize':
-      return { ...state, size: action.payload };
-    case 'setImageUrl':
-      return { ...state, imageUrl: action.payload };
-    case 'setLoading':
-      return { ...state, loading: action.payload };
-    case 'setError':
-      return { ...state, error: action.payload };
-    default:
-      return state;
-  }
-}
 
 const QrContext = createContext<{ state: QRState; dispatch: React.Dispatch<Action> } | undefined>(
   undefined

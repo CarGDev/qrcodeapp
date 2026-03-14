@@ -1,15 +1,15 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import styles from '@styles/QRForm.module.scss';
 import { useQrStore } from '@store/qrStore';
 import { generateQr } from '@api/qrcode';
-import type { GenerateResult } from '@types/qrcode';
+import { imageSizes, initialState } from '@/constants';
+import type { GenerateResult } from '@appTypes/qrcode';
 
 const QRForm: React.FC = () => {
   const { state, dispatch } = useQrStore();
   const { text, size, loading } = state;
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const callingApi = async () => {
     dispatch({ type: 'setError', payload: null });
     dispatch({ type: 'setImageUrl', payload: null });
 
@@ -38,15 +38,39 @@ const QRForm: React.FC = () => {
     }
   };
 
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    await callingApi();
+  };
+
+  const handleReset = () => {
+    dispatch({ type: 'restore', payload: null });
+  };
+
+  const hasCalledRef = useRef(false);
+  useEffect(() => {
+    if (hasCalledRef.current) {
+      return;
+    }
+    hasCalledRef.current = true;
+    callingApi();
+  }, []);
+
+  useEffect(() => {
+    if (!text) {
+      dispatch({ type: 'restore', payload: null });
+    }
+  }, [text]);
+
   return (
     <div className={styles.qrFormBody}>
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} onReset={handleReset}>
         <label className={styles.qrFormLabel}>Submit URL or text</label>
         <input
           type="text"
-          value={text}
+          value={text === initialState.text ? null : text}
           onChange={(e) => dispatch({ type: 'setText', payload: e.target.value })}
-          placeholder="https://example.com or some text"
+          placeholder={text}
           className={styles.qrFormInput}
         />
 
@@ -56,15 +80,22 @@ const QRForm: React.FC = () => {
           onChange={(e) => dispatch({ type: 'setSize', payload: Number(e.target.value) })}
           className={styles.qrFormSelect}
         >
-          <option value="150">Small — 150x150</option>
-          <option value="300">Medium — 300x300</option>
-          <option value="600">Large — 600x600</option>
+          {imageSizes.map((imageSize) => {
+            return (
+              <option key={imageSize.value} value={imageSize.value}>
+                {imageSize.text}
+              </option>
+            );
+          })}
         </select>
 
         {state.error && <div className={styles.qrError}>{state.error}</div>}
 
         <button type="submit" disabled={loading} className={styles.qrFormButton}>
           {loading ? 'Generating…' : 'Generate'}
+        </button>
+        <button type="reset" className={styles.qrFormButton}>
+          reset
         </button>
       </form>
     </div>

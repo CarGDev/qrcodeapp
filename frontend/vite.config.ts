@@ -17,8 +17,12 @@ export default defineConfig({
       '@templates': '/src/components/templates',
       '@atoms': '/src/components/atoms',
       '@molecules': '/src/components/molecules',
+      '@constants': ['src/constants'],
       '@organisms': '/src/components/organisms',
       '@styles': '/src/styles',
+      '@api': '/src/api',
+      '@store': '/src/store',
+      '@appTypes': '/src/types',
     },
   },
 });
