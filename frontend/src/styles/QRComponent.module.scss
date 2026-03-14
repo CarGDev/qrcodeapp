@@ -1,0 +1,53 @@
+.qrComponentBody {
+  /* Card container */
+  --bg-deep: #321b43; /* deep purple */
+  --accent-1: #6b3c90;
+  --accent-2: #773da6;
+  --accent-3: #b221f6;
+  --white: #ffffff;
+
+  width: 720px;
+  max-width: calc(100% - 48px);
+  border-radius: 28px;
+  padding: 36px 44px;
+  background: linear-gradient(180deg, rgba(50, 27, 67, 0.95) 0%, rgba(18, 10, 20, 0.85) 100%);
+  color: var(--white);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  /* subtle colored inner edge using accent with 9% opacity */
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.6),
+    inset 0 0 0 1px rgba(178, 33, 246, 0.09);
+  backdrop-filter: blur(6px);
+}
+
+.titleSection {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+.qrBody {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  gap: 40px;
+  padding: 20px 0 8px 0;
+  width: 100%;
+}
+
+/* Responsive: stack on small screens */
+@media (max-width: 800px) {
+  .qrBody {
+    flex-direction: column-reverse;
+    gap: 20px;
+  }
+  .titleSection {
+    align-items: center;
+  }
+}

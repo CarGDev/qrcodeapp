@@ -1,0 +1,71 @@
+.qrFormBody {
+  width: 320px;
+  font-family:
+    'Inter',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    Arial;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.qrFormLabel {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+}
+
+.qrFormInput {
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  box-sizing: border-box;
+  border-radius: 18px;
+  border: none;
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.qrFormSelect {
+  width: 100%;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  border-radius: 18px;
+  border: none;
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.qrFormButton {
+  width: 160px;
+  padding: 10px 18px;
+  background: linear-gradient(180deg, #6b3c90 0%, #773da6 60%, #b221f6 100%);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  font-weight: 700;
+  margin-top: 8px;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
+
+  &:disabled,
+  &.loading {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+.qrError {
+  color: crimson;
+  margin-bottom: 12px;
+}
