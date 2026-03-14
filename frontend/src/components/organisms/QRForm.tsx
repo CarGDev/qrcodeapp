@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import styles from '@styles/QRForm.module.scss';
 import { useQrStore } from '@store/qrStore';
 import { generateQr } from '@api/qrcode';
@@ -6,6 +6,7 @@ import { imageSizes, initialState } from '@/constants';
 import type { GenerateResult } from '@appTypes/qrcode';
 
 const QRForm: React.FC = () => {
+  const [callApiOnReset, setCallApiOnReset] = useState(false);
   const { state, dispatch } = useQrStore();
   const { text, size, loading } = state;
 
@@ -44,7 +45,8 @@ const QRForm: React.FC = () => {
   };
 
   const handleReset = () => {
-    dispatch({ type: 'restore', payload: null });
+    dispatch({ type: 'setText', payload: '' });
+    setCallApiOnReset(true);
   };
 
   const hasCalledRef = useRef(false);
@@ -57,10 +59,11 @@ const QRForm: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (!text) {
-      dispatch({ type: 'restore', payload: null });
+    if (text === initialState.text && callApiOnReset) {
+      callingApi();
+      setCallApiOnReset(false);
     }
-  }, [text]);
+  }, [callApiOnReset]);
 
   return (
     <div className={styles.qrFormBody}>
@@ -70,7 +73,7 @@ const QRForm: React.FC = () => {
           type="text"
           value={text === initialState.text ? null : text}
           onChange={(e) => dispatch({ type: 'setText', payload: e.target.value })}
-          placeholder={text}
+          placeholder={initialState.text}
           className={styles.qrFormInput}
         />
 
@@ -91,12 +94,14 @@ const QRForm: React.FC = () => {
 
         {state.error && <div className={styles.qrError}>{state.error}</div>}
 
-        <button type="submit" disabled={loading} className={styles.qrFormButton}>
-          {loading ? 'Generating…' : 'Generate'}
-        </button>
-        <button type="reset" className={styles.qrFormButton}>
-          reset
-        </button>
+        <div className={styles.buttons}>
+          <button type="submit" disabled={loading} className={styles.qrFormButton}>
+            {loading ? 'Generating…' : 'Generate'}
+          </button>
+          <button type="reset" className={styles.qrFormButton}>
+            reset
+          </button>
+        </div>
       </form>
     </div>
   );

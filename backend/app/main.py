@@ -7,7 +7,6 @@ from app.api.qr import router as qr_router
 def create_app() -> FastAPI:
     app = FastAPI(title="QR Code Service")
 
-    # Open CORS to all origins
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["*"],

@@ -8,7 +8,7 @@ const handlers: Record<string, (state: QRState, payload?: any) => QRState> = {
   setImageUrl: (state, payload) => ({ ...state, imageUrl: payload }),
   setLoading: (state, payload) => ({ ...state, loading: payload }),
   setError: (state, payload) => ({ ...state, error: payload }),
-  restore: (state) => ({ ...state, text: initialState.text }),
+  restore: () => ({ ...initialState }),
 };
 
 const reducer = (state: QRState, action: Action): QRState => {
