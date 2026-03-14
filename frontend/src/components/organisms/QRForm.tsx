@@ -1,43 +1,40 @@
-import React, { useState } from 'react';
-import axios from 'axios';
+import React from 'react';
 import styles from '@styles/QRForm.module.scss';
+import { useQrStore } from '@store/qrStore';
+import { generateQr } from '@api/qrcode';
+import type { GenerateResult } from '@types/qrcode';
 
 const QRForm: React.FC = () => {
-  const [text, setText] = useState('');
-  const [size, setSize] = useState<'150' | '300' | '600'>('300');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const { state, dispatch } = useQrStore();
+  const { text, size, loading } = state;
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setError(null);
-    setImageUrl(null);
+    dispatch({ type: 'setError', payload: null });
+    dispatch({ type: 'setImageUrl', payload: null });
 
     if (!text.trim()) {
-      setError('Please enter a URL or text to encode.');
+      dispatch({ type: 'setError', payload: 'Please enter a URL or text to encode.' });
       return;
     }
 
-    setLoading(true);
+    dispatch({ type: 'setLoading', payload: true });
     try {
-      // Call a mock API to simulate server-side generation step.
-      // Using jsonplaceholder as a harmless mock endpoint.
-      await axios.post('https://jsonplaceholder.typicode.com/posts', {
-        payload: text,
-        size,
-      });
+      const res: GenerateResult = await generateQr({ text, size });
 
-      // Build a QR image URL using a public QR generator for preview purposes.
-      // In a real implementation the server would return the final image URL or binary data.
-      const generatedUrl = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(
-        text
-      )}`;
-      setImageUrl(generatedUrl);
-    } catch (err) {
-      setError('Failed to generate QR code. Please try again.');
+      if ('imageUrl' in res && res.imageUrl) {
+        dispatch({ type: 'setImageUrl', payload: res.imageUrl });
+      } else if ('data' in res && res.data && res.mime) {
+        const blob = new Blob([res.data], { type: res.mime });
+        const objectUrl = URL.createObjectURL(blob);
+        dispatch({ type: 'setImageUrl', payload: objectUrl });
+      } else {
+        dispatch({ type: 'setError', payload: 'Unexpected server response' });
+      }
+    } catch {
+      dispatch({ type: 'setError', payload: 'Failed to generate QR code. Please try again.' });
     } finally {
-      setLoading(false);
+      dispatch({ type: 'setLoading', payload: false });
     }
   };
 
@@ -48,15 +45,15 @@ const QRForm: React.FC = () => {
         <input
           type="text"
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => dispatch({ type: 'setText', payload: e.target.value })}
           placeholder="https://example.com or some text"
           className={styles.qrFormInput}
         />
 
         <label className={styles.qrFormLabel}>Image size</label>
         <select
-          value={size}
-          onChange={(e) => setSize(e.target.value as '150' | '300' | '600')}
+          value={String(size)}
+          onChange={(e) => dispatch({ type: 'setSize', payload: Number(e.target.value) })}
           className={styles.qrFormSelect}
         >
           <option value="150">Small — 150x150</option>
@@ -64,7 +61,7 @@ const QRForm: React.FC = () => {
           <option value="600">Large — 600x600</option>
         </select>
 
-        {error && <div className={styles.qrError}>{error}</div>}
+        {state.error && <div className={styles.qrError}>{state.error}</div>}
 
         <button type="submit" disabled={loading} className={styles.qrFormButton}>
           {loading ? 'Generating…' : 'Generate'}

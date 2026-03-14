@@ -1,23 +1,41 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import styles from '@styles/QRImage.module.scss';
+import { useQrStore } from '@store/qrStore';
 
-type Props = {
-  src?: string;
-  alt?: string;
-  filename?: string;
-};
+const QRImage: React.FC = () => {
+  const { state } = useQrStore();
+  const { imageUrl } = state;
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const prevObjectRef = useRef<string | null>(null);
 
-const QRImage = ({ src, alt = 'QR code', filename = 'qrcode.png' }: Props) => {
-  const imgRef = React.useRef<HTMLImageElement | null>(null);
+  useEffect(() => {
+    if (prevObjectRef.current && prevObjectRef.current.startsWith('blob:')) {
+      try {
+        URL.revokeObjectURL(prevObjectRef.current);
+      } catch {
+        // ignore
+      }
+    }
+    if (imageUrl && imageUrl.startsWith('blob:')) prevObjectRef.current = imageUrl;
+    else prevObjectRef.current = null;
+
+    return () => {
+      if (prevObjectRef.current && prevObjectRef.current.startsWith('blob:')) {
+        try {
+          URL.revokeObjectURL(prevObjectRef.current);
+        } catch {
+          // ignore
+        }
+      }
+    };
+  }, [imageUrl]);
 
   const handleDownload = () => {
     const img = imgRef.current;
-    if (!img || !img.src) {
-      return;
-    }
+    if (!img || !img.src) return;
     const link = document.createElement('a');
     link.href = img.src;
-    link.download = filename;
+    link.download = 'qrcode.png';
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -26,8 +44,8 @@ const QRImage = ({ src, alt = 'QR code', filename = 'qrcode.png' }: Props) => {
   return (
     <div className={styles.qrImageBody}>
       <div className={styles.qrImageContainer}>
-        {src ? (
-          <img ref={imgRef} src={src} alt={alt} className={styles.qrImg} />
+        {imageUrl ? (
+          <img ref={imgRef} src={imageUrl} alt="QR code" className={styles.qrImg} />
         ) : (
           <span className={styles.qrSpan}>No image</span>
         )}
