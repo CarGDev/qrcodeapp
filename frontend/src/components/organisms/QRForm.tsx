@@ -10,28 +10,24 @@ const QRForm: React.FC = () => {
   const { state, dispatch } = useQrStore();
   const { text, size, loading } = state;
 
-  const callingApi = async () => {
+  const callingApi = async (overrideText?: string) => {
+    const currentText = overrideText ?? text;
     dispatch({ type: 'setError', payload: null });
     dispatch({ type: 'setImageUrl', payload: null });
 
-    if (!text.trim()) {
+    if (!currentText.trim()) {
       dispatch({ type: 'setError', payload: 'Please enter a URL or text to encode.' });
       return;
     }
 
     dispatch({ type: 'setLoading', payload: true });
     try {
-      const res: GenerateResult = await generateQr({ text, size });
-
-      if ('imageUrl' in res && res.imageUrl) {
-        dispatch({ type: 'setImageUrl', payload: res.imageUrl });
-      } else if ('data' in res && res.data && res.mime) {
-        const blob = new Blob([res.data], { type: res.mime });
-        const objectUrl = URL.createObjectURL(blob);
-        dispatch({ type: 'setImageUrl', payload: objectUrl });
-      } else {
-        dispatch({ type: 'setError', payload: 'Unexpected server response' });
-      }
+      const payload = { text: currentText, size };
+      const res: GenerateResult = await generateQr(payload);
+      const blobType = { type: res.mime };
+      const blob = new Blob([res.data], blobType);
+      const objectUrl = URL.createObjectURL(blob);
+      dispatch({ type: 'setImageUrl', payload: objectUrl });
     } catch {
       dispatch({ type: 'setError', payload: 'Failed to generate QR code. Please try again.' });
     } finally {
@@ -56,14 +52,14 @@ const QRForm: React.FC = () => {
     }
     hasCalledRef.current = true;
     callingApi();
-  }, []);
+  }, [callingApi]);
 
   useEffect(() => {
-    if (text === initialState.text && callApiOnReset) {
-      callingApi();
+    if (callApiOnReset) {
+      callingApi(initialState.text);
       setCallApiOnReset(false);
     }
-  }, [callApiOnReset]);
+  }, [callApiOnReset, callingApi]);
 
   return (
     <div className={styles.qrFormBody}>
@@ -71,7 +67,7 @@ const QRForm: React.FC = () => {
         <label className={styles.qrFormLabel}>Submit URL or text</label>
         <input
           type="text"
-          value={text === initialState.text ? null : text}
+          value={text !== initialState.text ? text : null}
           onChange={(e) => dispatch({ type: 'setText', payload: e.target.value })}
           placeholder={initialState.text}
           className={styles.qrFormInput}
