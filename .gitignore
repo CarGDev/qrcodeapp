@@ -311,3 +311,7 @@ poetry.toml
 pyrightconfig.json
 
 # End of https://www.toptal.com/developers/gitignore/api/node,python
+
+# Codetyper.nvim - AI coding partner files
+*.coder.*
+.coder/
