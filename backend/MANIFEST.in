@@ -1,0 +1,6 @@
+include requirements.txt
+include main.py
+
+recursive-include app *.py
+
+prune .venv
